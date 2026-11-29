@@ -1,0 +1,330 @@
+openapi: 3.1.0
+info:
+  title: Local Traffic reporting API (device → server)
+  version: "1.0"
+  description: |
+    Machine-readable interface of the data a device sends to the server: count buckets with their zone sets, and
+    the scene snapshot. The rules are in report_api_v1.md and keep their IDs here (RPT-…); rules that JSON Schema
+    cannot express (which count keys a zone's type allows, unique zone names, a zone set known to the server,
+    idempotency and ordering) are only in report_api_v1.md. Pairing (`pair`, `unpair`) is in pairing.md.
+
+    Unknown fields are allowed everywhere (RPT-ENC-3): additive changes within v1 must not break either side.
+servers:
+  - url: "{server}/api/report/v1"
+    variables:
+      server:
+        default: https://localtraffic.live
+security:
+  - deviceToken: []
+
+paths:
+  /buckets:
+    post:
+      operationId: sendBuckets
+      summary: Count buckets of closed 5-minute windows, with the zone sets they refer to
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BucketsRequest"}
+            examples:
+              line_and_polygon_zone:
+                value:
+                  format: report/1.0
+                  sent_at: "2026-11-05T14:35:07.412Z"
+                  software: {version: "0.1.0", commit: "84f79ce"}
+                  clock: {is_ntp_synced: true}
+                  zone_sets:
+                    - zone_set_hash: "sha256:9a1e5c"
+                      active_from: "2026-11-05T14:12:40Z"
+                      frame: {width: 1280, height: 720}
+                      zones:
+                        - {name: Main Crossing, type: line, geometry: [[0.21, 0.55], [0.78, 0.61]],
+                           trigger_classes: [car, truck, bicycle]}
+                        - {name: Parking Area, type: polygon,
+                           geometry: [[0.1, 0.7], [0.3, 0.7], [0.3, 0.9], [0.1, 0.9]], trigger_classes: null}
+                  buckets:
+                    - zone_name: Main Crossing
+                      zone_set_hash: "sha256:9a1e5c"
+                      start: "2026-11-05T14:25:00Z"
+                      duration_s: 300
+                      observed_s: 300
+                      counts: {in: {car: 12, bicycle: 2}, out: {car: 9, truck: 1}}
+                      speed_histogram: {in: {car: [0, 0, 0, 0, 0, 0, 1, 4, 5, 2]}, out: {car: [0, 0, 0, 0, 0, 0, 0, 3, 4, 2]}}
+                      noise_histogram: {in: {car: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 3]}}
+                    - zone_name: Parking Area
+                      zone_set_hash: "sha256:9a1e5c"
+                      start: "2026-11-05T14:25:00Z"
+                      duration_s: 300
+                      observed_s: 300
+                      counts: {zone_enter: {car: 4}}
+              no_traffic_device_was_running_half_the_window:
+                value:
+                  format: report/1.0
+                  sent_at: "2026-11-05T14:41:12Z"
+                  software: {version: "0.1.0"}
+                  buckets:
+                    - {zone_name: Main Crossing, zone_set_hash: "sha256:9a1e5c", start: "2026-11-05T14:30:00Z",
+                       duration_s: 300, observed_s: 150, counts: {}}
+      responses:
+        "200":
+          description: Accepted; resending the same request is safe (RPT-BKT-6, RPT-ZON-2)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BucketsAnswer"}
+              examples:
+                stored:
+                  value: {accepted: 2, duplicates: 0, conflicts: 0, zone_sets_stored: 1,
+                          server_time: "2026-11-05T14:35:07.530Z", device_status: active, notice: null}
+        "400": {$ref: "#/components/responses/Rejected"}
+        "401": {$ref: "#/components/responses/Rejected"}
+        "403": {$ref: "#/components/responses/Rejected"}
+        "405": {$ref: "#/components/responses/Rejected"}
+        "409": {$ref: "#/components/responses/Rejected"}
+        "410": {$ref: "#/components/responses/Rejected"}
+        "413": {$ref: "#/components/responses/Rejected"}
+
+  /snapshots:
+    post:
+      operationId: sendSnapshot
+      summary: The latest camera image with the zones drawn on it by the website; only the latest is kept (RPT-SNP-3)
+      parameters:
+        - {name: X-Report-Format, in: header, required: true, schema: {$ref: "#/components/schemas/ReportFormat"}}
+        - {name: X-Captured-At, in: header, required: true, schema: {$ref: "#/components/schemas/UtcTimestamp"}}
+        - {name: X-Zone-Set-Hash, in: header, required: true, schema: {$ref: "#/components/schemas/ZoneSetHash"}}
+        - {name: X-Software-Version, in: header, required: true, schema: {type: string, minLength: 1, maxLength: 40}}
+      requestBody:
+        required: true
+        description: "JPEG bytes, starting with FF D8 FF, at most 2 MiB (RPT-SNP-2)"
+        content:
+          image/jpeg:
+            schema: {type: string, contentMediaType: image/jpeg, maxLength: 2097152}
+      responses:
+        "200":
+          description: "`stored: false` when the server already has a snapshot captured at the same time or later"
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SnapshotAnswer"}
+        "400": {$ref: "#/components/responses/Rejected"}
+        "401": {$ref: "#/components/responses/Rejected"}
+        "403": {$ref: "#/components/responses/Rejected"}
+        "405": {$ref: "#/components/responses/Rejected"}
+        "410": {$ref: "#/components/responses/Rejected"}
+        "413": {$ref: "#/components/responses/Rejected"}
+
+components:
+  securitySchemes:
+    deviceToken:
+      type: http
+      scheme: bearer
+      description: The device token handed out by `pair` (pairing.md); the server keeps only its sha256 (RPT-AUTH-1).
+
+  responses:
+    Rejected:
+      description: See the error table of report_api_v1.md for what the device should do with each code (RPT-ERR-1).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Rejection"}
+
+  schemas:
+    UtcTimestamp:
+      description: RFC 3339 in UTC with `Z`, up to 6 fractional digits (RPT-ENC-2)
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$'
+      examples: ["2026-11-05T14:35:07.412Z"]
+
+    WindowStart:
+      description: Start of a 5-minute window, aligned to the clock (`epoch seconds % 300 == 0`, RPT-BKT-2)
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:[0-5][05]:00(\.0{1,6})?Z$'
+      examples: ["2026-11-05T14:25:00Z"]
+
+    ReportFormat:
+      description: "`report/1.<minor>` on /v1/; any minor is accepted (RPT-ENV-1)"
+      type: string
+      pattern: '^report/1\.\d+$'
+      examples: [report/1.0]
+
+    ZoneSetHash:
+      description: Chosen by the device, opaque to the server; the edge sends `sha256:` + hex sha256 of the canonical JSON of `frame` + `zones`
+      type: string
+      minLength: 1
+      maxLength: 80
+
+    ReportedClass:
+      description: COCO names of road users, `unknown` for every other detection (RPT-CLS-1)
+      type: string
+      enum: [bicycle, bus, car, dog, motorcycle, person, train, truck, unknown]
+
+    CountKey:
+      description: "`in`/`out` for a line zone, `zone_enter`/`zone_exit` for a polygon zone (RPT-BKT-4)"
+      type: string
+      enum: [in, out, zone_enter, zone_exit]
+
+    Envelope:
+      description: Fields of every JSON body (RPT-ENV-1…3); a `device_id` in the body is ignored, the token names the device
+      type: object
+      required: [format, sent_at, software]
+      properties:
+        format: {$ref: "#/components/schemas/ReportFormat"}
+        sent_at: {$ref: "#/components/schemas/UtcTimestamp"}
+        software:
+          type: object
+          required: [version]
+          properties:
+            version: {type: string, maxLength: 40}
+            commit: {type: [string, "null"], maxLength: 40}
+        clock:
+          type: [object, "null"]
+          properties:
+            is_ntp_synced: {type: [boolean, "null"]}
+
+    BucketsRequest:
+      allOf:
+        - {$ref: "#/components/schemas/Envelope"}
+        - type: object
+          properties:
+            zone_sets:
+              description: The zone sets the buckets refer to, stored in order before the buckets are checked (RPT-ZON-5)
+              type: array
+              maxItems: 50
+              items: {$ref: "#/components/schemas/ZoneSet"}
+            buckets:
+              description: More than 288 → `413 too_many_buckets` (RPT-BKT-1)
+              type: array
+              maxItems: 288
+              items: {$ref: "#/components/schemas/CountBucket"}
+
+    CountBucket:
+      type: object
+      required: [zone_name, zone_set_hash, start, duration_s, observed_s, counts]
+      properties:
+        zone_name: {type: string, minLength: 1, maxLength: 100}
+        zone_set_hash: {$ref: "#/components/schemas/ZoneSetHash"}
+        start: {$ref: "#/components/schemas/WindowStart"}
+        duration_s: {const: 300}
+        observed_s:
+          description: Seconds of the window the device was running and reading frames (RPT-BKT-3)
+          type: integer
+          minimum: 0
+          maximum: 300
+        counts:
+          description: "`{}` means no traffic while observed (RPT-BKT-4)"
+          type: object
+          propertyNames: {$ref: "#/components/schemas/CountKey"}
+          additionalProperties:
+            type: object
+            propertyNames: {$ref: "#/components/schemas/ReportedClass"}
+            additionalProperties: {type: integer, minimum: 0}
+        speed_histogram:
+          description: Vehicles per 5 km/h bin, entry i = [5·i, 5·i + 5) km/h, the last one also holds anything faster; left out = not measured (RPT-BKT-10)
+          allOf: [{$ref: "#/components/schemas/Histogram"}]
+          additionalProperties:
+            additionalProperties: {maxItems: 40}
+        noise_histogram:
+          description: Vehicles per 5 dB(A) bin, entry i = [5·i, 5·i + 5) dB(A); left out = not measured (RPT-BKT-10)
+          allOf: [{$ref: "#/components/schemas/Histogram"}]
+          additionalProperties:
+            additionalProperties: {maxItems: 30}
+
+    Histogram:
+      type: [object, "null"]
+      propertyNames: {$ref: "#/components/schemas/CountKey"}
+      additionalProperties:
+        type: object
+        propertyNames: {$ref: "#/components/schemas/ReportedClass"}
+        additionalProperties:
+          type: array
+          items: {type: integer, minimum: 0}
+
+    ZoneSet:
+      type: object
+      required: [zone_set_hash, active_from, frame, zones]
+      properties:
+        zone_set_hash: {$ref: "#/components/schemas/ZoneSetHash"}
+        active_from:
+          description: When the device started using this zone set, not when it was sent; later than the latest stored activation (RPT-ZON-3)
+          allOf: [{$ref: "#/components/schemas/UtcTimestamp"}]
+        frame:
+          type: object
+          required: [width, height]
+          properties:
+            width: {type: integer, exclusiveMinimum: 0, maximum: 20000}
+            height: {type: integer, exclusiveMinimum: 0, maximum: 20000}
+        zones:
+          description: Names unique within the set (RPT-ZON-1)
+          type: array
+          maxItems: 100
+          items: {$ref: "#/components/schemas/Zone"}
+
+    Zone:
+      type: object
+      required: [name, type, geometry]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        type: {type: string, enum: [line, polygon]}
+        geometry:
+          description: Points normalized to the frame, 0 ≤ x, y ≤ 1
+          type: array
+          maxItems: 100
+          items:
+            type: array
+            prefixItems: [{type: number, minimum: 0, maximum: 1}, {type: number, minimum: 0, maximum: 1}]
+            minItems: 2
+            maxItems: 2
+        trigger_classes:
+          description: Classes counted, `null` for all
+          type: [array, "null"]
+          items: {$ref: "#/components/schemas/ReportedClass"}
+      allOf:
+        - if: {properties: {type: {const: line}}}
+          then: {properties: {geometry: {minItems: 2, maxItems: 2}}}
+        - if: {properties: {type: {const: polygon}}}
+          then: {properties: {geometry: {minItems: 3}}}
+
+    AnswerEnvelope:
+      type: object
+      required: [server_time, device_status, notice]
+      properties:
+        server_time: {$ref: "#/components/schemas/UtcTimestamp"}
+        device_status: {type: string, enum: [active, unpaired_by_device, blocked]}
+        notice:
+          description: "`format_deprecated` while v1 is deprecated, with the header `Deprecation: true` (RPT-VER-1)"
+          type: [string, "null"]
+
+    BucketsAnswer:
+      description: RPT-BKT-9
+      allOf:
+        - {$ref: "#/components/schemas/AnswerEnvelope"}
+        - type: object
+          required: [accepted, duplicates, conflicts, zone_sets_stored]
+          properties:
+            accepted: {type: integer, minimum: 0}
+            duplicates: {type: integer, minimum: 0}
+            conflicts:
+              description: Same window again with other content; the stored bucket stays (RPT-BKT-6)
+              type: integer
+              minimum: 0
+            zone_sets_stored: {type: integer, minimum: 0}
+
+    SnapshotAnswer:
+      allOf:
+        - {$ref: "#/components/schemas/AnswerEnvelope"}
+        - type: object
+          required: [stored]
+          properties:
+            stored: {type: boolean}
+
+    Rejection:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum: [bad_json, invalid_field, bad_token, device_revoked, unknown_zone_set, zone_set_conflict,
+                 zone_set_out_of_order, format_retired, too_many_buckets, too_large, method_not_allowed]
+        message: {type: string}
+        supported_formats:
+          description: Only with `410 format_retired`
+          type: array
+          items: {type: string}

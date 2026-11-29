@@ -36,9 +36,12 @@ git config --global status.submoduleSummary true
 - Knowledge graph: `uv run --project tools/whylight wl outline` (works from inside any submodule with
   `--project` pointing at `tools/whylight`).
 
-## Cross-component test
+## Cross-component tests
 
-The edge counts a test video and reports to a local server; every bucket on the server must equal the edge's own
+`uv run pytest e2e` (under a second): the report API definition `docs/report_api_v1.openapi.yaml` is valid and
+rejects what `docs/report_api_v1.md` rejects.
+
+Edge and server together: the edge counts a test video and reports to a local server; every bucket on the server must equal the edge's own
 counts. Needs `uv sync` in `edge/` and `server/`, the server's Postgres (`server/scripts/dev.sh db`) and
 `edge/test_videos/`.
 

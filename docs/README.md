@@ -8,6 +8,7 @@ SR nodes cite the rules of these documents by ID. Component-only documents stay 
 | document | answers |
 |---|---|
 | [report_api_v1.md](report_api_v1.md) | the device → server contract: authentication, endpoints, bodies, errors, versions |
+| [report_api_v1.openapi.yaml](report_api_v1.openapi.yaml) | the same contract as an interface definition (OpenAPI 3.1): request and answer shapes |
 | [pairing.md](pairing.md) | how a device joins an owner, and how it leaves |
 | [zone_lifecycle.md](zone_lifecycle.md) | how zone changes on a device map onto public counting points; merge |
 | [analysis_external_traffic_data.md](analysis_external_traffic_data.md) | external traffic count sources to show next to the devices' counts (UR-30) |

@@ -18,7 +18,7 @@ The user runs every deploy.
 - `docs/` belongs to the umbrella: documents more than one component implements (report API, pairing, zone
   lifecycle, shared terms). Component-only documents stay in the component's `docs/`.
 - `e2e/` belongs to the umbrella: tests of components running together (`uv run python e2e/edge_server_e2e.py`,
-  see `README.md`). Tests of one component stay in that component.
+  see `README.md`) and of the report API definition (`uv run pytest e2e`, keep it green when changing `docs/`). Tests of one component stay in that component.
 - `rpi5-case/` and `old/` are not part of the umbrella (gitignored).
 
 ## Working across repos

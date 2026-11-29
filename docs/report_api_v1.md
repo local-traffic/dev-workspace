@@ -3,6 +3,11 @@
 Base URL: `<server>/api/report/v1/`. All endpoints are `POST`. Pairing (`pair`, `unpair`) is in
 [pairing.md](pairing.md) and uses the same authentication, envelope and error format.
 
+Interface definition: [report_api_v1.openapi.yaml](report_api_v1.openapi.yaml) (OpenAPI 3.1) has the shape of
+every request and answer of `buckets` and `snapshots`, with the rule IDs of this document. Rules about content
+that a schema cannot check (count keys by zone type, unique zone names, known zone sets, idempotency, ordering)
+are only here. A change to this document changes the definition in the same commit; `uv run pytest e2e` checks it.
+
 ## Principles
 - **The raw body is the record.** The server stores the exact request bytes next to the parsed rows.
 - **Idempotent by content key.** Resending a request is always safe. There are no nonces and no sessions.
