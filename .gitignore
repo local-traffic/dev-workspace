@@ -1,0 +1,5 @@
+# not part of the umbrella
+old/
+rpi5-case/
+__pycache__/
+.claude/settings.local.json

@@ -1,7 +1,7 @@
 name: Local Traffic (edge and server)
 code_roots:
-  repo: ..
-  # the server repository, cloned into edge/server (gitignored)
+  # submodules of the umbrella repo local-traffic/
+  repo: ../edge
   server: ../server
 documents_dir: documents
 untraced_statuses:

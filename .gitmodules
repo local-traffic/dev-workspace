@@ -1,0 +1,12 @@
+[submodule "edge"]
+	path = edge
+	url = git@github.com:local-traffic/edge.git
+[submodule "server"]
+	path = server
+	url = git@github.com:local-traffic/server.git
+[submodule "server-deploy"]
+	path = server-deploy
+	url = git@github.com:local-traffic/server-deploy.git
+[submodule "tools/whylight"]
+	path = tools/whylight
+	url = git@gitlab.com:vaseko/whylight.git
