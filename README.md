@@ -10,6 +10,8 @@ git submodule; a commit of this repository pins the combination of component ver
 | `server-deploy/` | pyinfra deploy of the server to the VPS |
 | `tools/whylight/` | `wl`, the traceability tool for the knowledge graph |
 | `knowledge_graph/` | requirements, designs, decisions and their links to code of all components (part of this repo) |
+| `docs/` | cross-component documents: the device ↔ server contracts, shared terms (part of this repo) |
+| `e2e/` | cross-component tests: edge and server running together (part of this repo) |
 
 ## Setup
 
@@ -33,5 +35,16 @@ git config --global status.submoduleSummary true
 - Back to a recorded combination: `git checkout <commit> && git submodule update`.
 - Knowledge graph: `uv run --project tools/whylight wl outline` (works from inside any submodule with
   `--project` pointing at `tools/whylight`).
+
+## Cross-component test
+
+The edge counts a test video and reports to a local server; every bucket on the server must equal the edge's own
+counts. Needs `uv sync` in `edge/` and `server/`, the server's Postgres (`server/scripts/dev.sh db`) and
+`edge/test_videos/`.
+
+```bash
+uv run python e2e/edge_server_e2e.py                                   # first buckets after ~8 min
+uv run python e2e/edge_server_e2e.py --soak_minutes 60 --fps_limit 15 --rough_speed_calibration
+```
 
 Datasets and model weights are not kept in git.

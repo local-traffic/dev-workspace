@@ -9,6 +9,6 @@ attributes:
   review: pending
   status: approved
 sources:
-- code:server:docs/report_api_v1.md
+- code:umbrella:docs/report_api_v1.md
 ---
 document not reviewed so far.

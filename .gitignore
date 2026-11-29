@@ -3,3 +3,5 @@ old/
 rpi5-case/
 __pycache__/
 .claude/settings.local.json
+test_results/
+.venv/

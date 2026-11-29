@@ -15,6 +15,10 @@ The user runs every deploy.
   Contabo VPS (its README says where everything runs), `tools/whylight/` the `wl` tool.
 - `knowledge_graph/` belongs to the umbrella: requirements, designs and decisions of all components, see its
   `AGENTS.md`. `wl` finds it from inside any submodule (`uv run --project tools/whylight wl outline` from here).
+- `docs/` belongs to the umbrella: documents more than one component implements (report API, pairing, zone
+  lifecycle, shared terms). Component-only documents stay in the component's `docs/`.
+- `e2e/` belongs to the umbrella: tests of components running together (`uv run python e2e/edge_server_e2e.py`,
+  see `README.md`). Tests of one component stay in that component.
 - `rpi5-case/` and `old/` are not part of the umbrella (gitignored).
 
 ## Working across repos

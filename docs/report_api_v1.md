@@ -168,7 +168,7 @@ X-Software-Version: 0.1.0
   `400 invalid_field`.
 - **RPT-SNP-3** Only the latest snapshot per device is kept: a snapshot replaces the stored one only if its
   `X-Captured-At` is later; otherwise `200 {"stored": false}` (a replayed old snapshot can't replace a new one).
-- **RPT-SNP-4** The snapshot is readable only by the owner and staff ([website_api.md](website_api.md)).
+- **RPT-SNP-4** The snapshot is readable only by the owner and staff ([website_api.md](../server/docs/website_api.md)).
 
 ## Errors
 Error body, always JSON: `{"error": "<code>", "message": "<human readable>"}`, for `410` also

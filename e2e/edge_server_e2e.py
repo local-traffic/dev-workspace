@@ -1,12 +1,13 @@
 """End-to-end test of server reporting: the edge counts a test video and reports to a local server.
 
-Starts the localtraffic.live server from ../server/ (needs its Postgres container: ../server/scripts/dev.sh db), creates
-an owner and a pairing code, runs the edge headless on a looping test video in test_results/server_e2e/, pairs it
+Starts the localtraffic.live server from server/ (needs its Postgres container: server/scripts/dev.sh db), creates
+an owner and a pairing code, runs the edge from edge/ (its .venv, yolov8n.pt and test_videos/) headless on a looping
+test video in test_results/edge_server_e2e/, pairs it
 through the edge API like the /server page does, then waits until a zone set, a snapshot and count buckets reached
 the server and compares every bucket with the events in the edge's own traffic_stats.db.
 
-usage: uv run python scripts/server_e2e.py [--video test_videos/cars_6_bike.avi] [--timeout_minutes 12]
-                                          [--soak_minutes 60] [--fps_limit 15] [--rough_speed_calibration]
+usage: uv run python e2e/edge_server_e2e.py [--video test_videos/cars_6_bike.avi] [--timeout_minutes 12]
+                                            [--soak_minutes 60] [--fps_limit 15] [--rough_speed_calibration]
 The first buckets arrive 6-11 minutes after the start (5-minute window + 60 s settle + the device's send slot).
 --soak_minutes keeps both running after the first buckets: every new bucket is compared with the edge's events, and
 the run fails when no new bucket arrives for DELIVERY_STALL_LIMIT_S. Meanwhile the owner's statistics page is on
@@ -27,9 +28,10 @@ from pathlib import Path
 
 import requests
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-SERVER_DIR = REPO_ROOT.parent / "server"
-RUN_DIR = REPO_ROOT / "test_results" / "server_e2e"
+UMBRELLA_ROOT = Path(__file__).resolve().parent.parent
+EDGE_DIR = UMBRELLA_ROOT / "edge"
+SERVER_DIR = UMBRELLA_ROOT / "server"
+RUN_DIR = UMBRELLA_ROOT / "test_results" / "edge_server_e2e"
 SERVER_PORT = 8077
 EDGE_PORT = 9193
 POLL_INTERVAL_S = 20
@@ -121,9 +123,9 @@ def start_edge(video_path: Path, fps_limit: float, has_speed_calibration: bool) 
     edge_log = open(RUN_DIR / "edge.log", "w")
     edge_process = subprocess.Popen(
         [
-            str(REPO_ROOT / ".venv" / "bin" / "python"), str(REPO_ROOT / "main.py"),
+            str(EDGE_DIR / ".venv" / "bin" / "python"), str(EDGE_DIR / "main.py"),
             "--web_stream", "--web_port", str(EDGE_PORT), "--source", str(video_path), "--loop",
-            "--model_path", str(REPO_ROOT / "yolov8n.pt"), "--zone_config", str(RUN_DIR / "zones.yaml"),
+            "--model_path", str(EDGE_DIR / "yolov8n.pt"), "--zone_config", str(RUN_DIR / "zones.yaml"),
             "--audio_device", "-1", "--fps_limit", str(fps_limit),
         ],
         cwd=RUN_DIR, stdout=edge_log, stderr=subprocess.STDOUT, env=os.environ | {"POSTGRES_CONNECTION_STRING": ""},
@@ -242,7 +244,7 @@ def main() -> int:
     edge_process = None
     try:
         pairing_code = run_server_shell(CREATE_PAIRING_CODE)
-        edge_process = start_edge(REPO_ROOT / args.video, args.fps_limit, args.rough_speed_calibration)
+        edge_process = start_edge(EDGE_DIR / args.video, args.fps_limit, args.rough_speed_calibration)
         device_id = pair_edge(pairing_code)
         print(f"paired as {device_id}, waiting for reports (logs in {RUN_DIR})", flush=True)
         print(f"statistics: http://127.0.0.1:{SERVER_PORT}/d/{device_id}, edge: http://127.0.0.1:{EDGE_PORT}/server",

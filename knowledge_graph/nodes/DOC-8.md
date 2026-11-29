@@ -9,6 +9,6 @@ attributes:
   component:
   - server_api
 sources:
-- code:server:docs/zone_lifecycle.md
+- code:umbrella:docs/zone_lifecycle.md
 ---
 

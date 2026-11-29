@@ -9,6 +9,6 @@ attributes:
   component:
   - edge_server_interface
 sources:
-- code:server:docs/pairing.md
+- code:umbrella:docs/pairing.md
 ---
 
