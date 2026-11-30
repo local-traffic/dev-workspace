@@ -41,11 +41,22 @@ links:
   type: verifies
 - to: SR-138
   type: verifies
+- to: SR-139
+  type: verifies
+- to: SR-140
+  type: verifies
 sources:
 - code:repo:tests/test_web_api.py#test_detections_are_listed_oldest_or_newest_first_across_zones
 - code:repo:tests/test_web_api.py#test_max_stored_detections_is_saved_and_the_oldest_are_deleted
 - code:repo:tests/test_web_api.py#test_detections_are_capped_at_half_of_the_space_free_for_them
 - code:repo:tests/test_web_api.py#test_create_zone_with_existing_name_is_conflict
+- code:repo:tests/test_web_api.py#test_zone_beyond_the_zone_limit_is_conflict
+- code:repo:tests/test_web_api.py#test_zones_beyond_the_zone_limit_in_the_config_file_are_skipped
+- code:repo:tests/test_web_api.py#test_the_config_file_is_saved_with_the_loaded_zones_only
+- code:repo:tests/test_web_api.py#test_create_zone_the_server_would_reject_is_bad_request
+- code:repo:tests/test_web_api.py#test_update_zone_by_id_changes_it
+- code:repo:tests/test_web_api.py#test_update_zone_with_invalid_geometry_changes_nothing
+- code:repo:tests/test_web_api.py#test_delete_unknown_zone_is_not_found
 - code:repo:tests/test_web_api.py#test_threshold_outside_zero_to_one_is_rejected
 - code:repo:tests/test_web_api.py#test_stats_with_empty_sqlite_returns_empty_list
 - code:repo:tests/test_web_api.py#test_detections_list_snapshots_with_filters

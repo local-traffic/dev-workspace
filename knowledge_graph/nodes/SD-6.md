@@ -18,5 +18,9 @@ links:
   type: satisfies
 - to: SR-35
   type: satisfies
+- to: SR-139
+  type: satisfies
+- to: SR-140
+  type: satisfies
 ---
 Zones in fractions of the frame, perspective calibration, camera, detection and noise settings.
