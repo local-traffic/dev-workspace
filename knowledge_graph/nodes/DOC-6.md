@@ -11,6 +11,6 @@ attributes:
 sources:
 - code:umbrella:docs/report_api_v1.md
 - code:umbrella:docs/report_api_v1.openapi.yaml
-- code:umbrella:e2e/test_report_api_schema.py
+- code:umbrella:test/test_report_api_schema.py
 ---
 document not reviewed so far.

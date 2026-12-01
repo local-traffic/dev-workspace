@@ -6,7 +6,7 @@ test video in test_results/edge_server_e2e/, pairs it
 through the edge API like the /server page does, then waits until a zone set, a snapshot and count buckets reached
 the server and compares every bucket with the events in the edge's own traffic_stats.db.
 
-usage: uv run python e2e/edge_server_e2e.py [--video test_videos/cars_6_bike.avi] [--timeout_minutes 12]
+usage: uv run python test/edge_server_e2e.py [--video test_videos/cars_6_bike.avi] [--timeout_minutes 12]
                                             [--soak_minutes 60] [--fps_limit 15] [--rough_speed_calibration]
 The first buckets arrive 6-11 minutes after the start (5-minute window + 60 s settle + the device's send slot).
 --soak_minutes keeps both running after the first buckets: every new bucket is compared with the edge's events, and

@@ -1,6 +1,6 @@
 name: Local Traffic (edge and server)
 code_roots:
-  # the umbrella repo local-traffic/ (docs/, e2e/) and its submodules
+  # the umbrella repo local-traffic/ (docs/, test/) and its submodules
   umbrella: ..
   repo: ../edge
   server: ../server

@@ -1,6 +1,35 @@
 # local-traffic
 
-Umbrella repository of the Local Traffic project. Each component is its own git repository, included here as a
+Platform for street traffic measurement - traffic counting, speed, noise. 
+
+* Privacy first - no data leaves your device 
+* Extendibility
+* AI accelerator gives it ability for up to 40 frames/s which allows (future) features like:
+   * dangerous traffic situation detections
+   * report drive trough areas
+* reporting framework, report to public server, e.g. statistic, or speed histograms,report to your server, or integrate
+* framework for switching different detectors and trackers
+
+
+
+## Currently Supported HW
+* Raspberry PI 5 with Cam 3 and Hailo AI accelerator in case for window attachment
+
+
+| Live view | Statistics | Camera perspective |
+|:---:|:---:|:---:|
+| <a href="docs/images/edge_live_view.png"><img src="docs/images/edge_live_view.png" height="300" alt="Live view: lines across the street and the cars crossing them"></a> | <a href="docs/images/edge_statistics.png"><img src="docs/images/edge_statistics.png" height="300" alt="Statistics on the box"></a> | <a href="docs/images/edge_camera_perspective.png"><img src="docs/images/edge_camera_perspective.png" height="300" alt="Camera perspective: a rectangle on the road with its real size"></a> |
+
+## The website
+
+Have your own server or make your traffic statistis public at localtraffic.live
+There they show up on a map, and anyone can open a camera and see how many vehicles passed, when the rush hours are, how fast they went and how loud they were.
+
+<a href="docs/images/server_map_statistics.png"><img src="docs/images/server_map_statistics.png" height="300" alt="The map with the statistics of one camera"></a>
+
+## This repository
+
+The umbrella of the local-traffic project. Each component is its own git repository, included here as a
 git submodule; a commit of this repository pins the combination of component versions that works together.
 
 | path | what |
@@ -11,7 +40,7 @@ git submodule; a commit of this repository pins the combination of component ver
 | `tools/whylight/` | `wl`, the traceability tool for the knowledge graph |
 | `knowledge_graph/` | requirements, designs, decisions and their links to code of all components (part of this repo) |
 | `docs/` | cross-component documents: the device ↔ server contracts, shared terms (part of this repo) |
-| `e2e/` | cross-component tests: edge and server running together (part of this repo) |
+| `test/` | cross-component tests: edge and server running together (part of this repo) |
 
 ## Setup
 
@@ -33,21 +62,7 @@ git config --global status.submoduleSummary true
 - When a combination works (checks of the changed repos and `wl lint` pass), record it here:
   `git add edge server && git commit -m "edge …, server …: soak passes"`.
 - Back to a recorded combination: `git checkout <commit> && git submodule update`.
-- Knowledge graph: `uv run --project tools/whylight wl outline` (works from inside any submodule with
-  `--project` pointing at `tools/whylight`).
+- Knowledge graph: `uv run --project tools/whylight wl serve`
 
-## Cross-component tests
-
-`uv run pytest e2e` (under a second): the report API definition `docs/report_api_v1.openapi.yaml` is valid and
-rejects what `docs/report_api_v1.md` rejects.
-
-Edge and server together: the edge counts a test video and reports to a local server; every bucket on the server must equal the edge's own
-counts. Needs `uv sync` in `edge/` and `server/`, the server's Postgres (`server/scripts/dev.sh db`) and
-`edge/test_videos/`.
-
-```bash
-uv run python e2e/edge_server_e2e.py                                   # first buckets after ~8 min
-uv run python e2e/edge_server_e2e.py --soak_minutes 60 --fps_limit 15 --rough_speed_calibration
-```
 
 Datasets and model weights are not kept in git.

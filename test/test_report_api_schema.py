@@ -1,5 +1,5 @@
 """The interface definition docs/report_api_v1.openapi.yaml is valid OpenAPI, its examples follow it, and it rejects
-what report_api_v1.md rejects by shape. Fast, no edge or server needed: uv run pytest e2e"""
+what report_api_v1.md rejects by shape. Fast, no edge or server needed: uv run pytest test"""
 
 import copy
 from pathlib import Path
