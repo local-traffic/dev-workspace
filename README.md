@@ -1,20 +1,19 @@
 # local-traffic
 
-Platform for street traffic measurement - traffic counting, speed, noise. 
+A platform for measuring street traffic: counts, speed and noise.
 
-* Privacy first - no data leaves your device 
-* Extendibility
-* AI accelerator gives it ability for up to 40 frames/s which allows (future) features like:
-   * dangerous traffic situation detections
-   * report drive trough areas
-* reporting framework, report to public server, e.g. statistic, or speed histograms,report to your server, or integrate
-* framework for switching different detectors and trackers
+* Privacy first: no data leaves your device
+* Extensible
+* An AI accelerator runs detection at up to 40 frames/s, which leaves room for future features such as:
+   * detecting dangerous traffic situations
+   * reporting cut-through traffic
+* Reporting: send statistics and speed histograms to the public server or to your own server, or integrate them
+  elsewhere
+* Detectors and trackers can be swapped
 
+## Supported hardware
 
-
-## Currently Supported HW
-* Raspberry PI 5 with Cam 3 and Hailo AI accelerator in case for window attachment
-
+* Raspberry Pi 5 with Camera Module 3 and a Hailo AI accelerator, in a case that attaches to a window
 
 | Live view | Statistics | Camera perspective |
 |:---:|:---:|:---:|
@@ -22,8 +21,9 @@ Platform for street traffic measurement - traffic counting, speed, noise.
 
 ## The website
 
-Have your own server or make your traffic statistis public at localtraffic.live
-There they show up on a map, and anyone can open a camera and see how many vehicles passed, when the rush hours are, how fast they went and how loud they were.
+Run your own server, or make your traffic statistics public at localtraffic.live. There they show up on a map,
+and anyone can open a camera and see how many vehicles passed, when the rush hours are, how fast they went and
+how loud they were.
 
 <a href="docs/images/server_map_statistics.png"><img src="docs/images/server_map_statistics.png" height="300" alt="The map with the statistics of one camera"></a>
 
@@ -62,7 +62,6 @@ git config --global status.submoduleSummary true
 - When a combination works (checks of the changed repos and `wl lint` pass), record it here:
   `git add edge server && git commit -m "edge …, server …: soak passes"`.
 - Back to a recorded combination: `git checkout <commit> && git submodule update`.
-- Knowledge graph: `uv run --project tools/whylight wl serve`
-
+- Knowledge graph: `uv run --project tools/whylight wl serve`.
 
 Datasets and model weights are not kept in git.
