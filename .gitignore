@@ -7,5 +7,5 @@ __pycache__/
 test_results/
 .venv/
 
-# local instructions and script for the README pictures (hosts, camera names)
+# local instructions and script for the org profile pictures (hosts, camera names)
 docs/images/update_pictures.*
