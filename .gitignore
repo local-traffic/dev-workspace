@@ -1,6 +1,7 @@
 # not part of the umbrella
 old/
 rpi5-case/
+org-profile-github/
 __pycache__/
 .claude/settings.local.json
 test_results/

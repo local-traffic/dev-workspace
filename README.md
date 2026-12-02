@@ -5,8 +5,10 @@ A platform for measuring street traffic: counts, speed and noise.
 * Privacy first: no data leaves your device
 * Extensible
 * An AI accelerator runs detection at up to 40 frames/s, which leaves room for future features such as:
-   * detecting dangerous traffic situations
-   * reporting cut-through traffic
+   * detecting dangerous traffic situations (TODO)
+   * reporting cut-through traffic (TODO)
+   * identify parking places over time (TODO)
+   * report free parking place (TODO)
 * Reporting: send statistics and speed histograms to the public server or to your own server, or integrate them
   elsewhere
 * Detectors and trackers can be swapped
@@ -26,6 +28,18 @@ and anyone can open a camera and see how many vehicles passed, when the rush hou
 how loud they were.
 
 <a href="docs/images/server_map_statistics.png"><img src="docs/images/server_map_statistics.png" height="300" alt="The map with the statistics of one camera"></a>
+
+## Similar projects
+
+* [speed-camera](https://github.com/pageauc/speed-camera): a long-running Raspberry Pi speed camera with OpenCV
+  motion tracking, a web server and SQLite
+* [OpenTrafficCam](https://github.com/OpenTrafficCam): records video on a Raspberry Pi
+  ([OTCamera](https://github.com/OpenTrafficCam/OTCamera)), then detects and tracks road users
+  ([OTVision](https://github.com/OpenTrafficCam/OTVision)) and analyses their trajectories
+  ([OTAnalytics](https://github.com/OpenTrafficCam/OTAnalytics)) afterwards on a PC
+
+local-traffic detects and counts live on the device, so no video has to be stored or moved, and reports the counts to
+a server that shows them on a map.
 
 ## This repository
 
